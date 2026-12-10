@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f2a44">
+<title>Daily Income &amp; Expense Tracker</title>
+<style>
+:root{--navy:#1f2a44;--bg:#f3f5f9;--g:#1e8e5a;--r:#d64545;--p:#6c5ce7;--o:#e08e0b;--t:#1f2a44;--m:#6b7280;--line:#e3e8f1}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);font-family:system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--t)}
+body.lock{overflow:hidden}
+button{font-family:inherit;cursor:pointer;border:0}
+#app{max-width:560px;margin:0 auto;min-height:100%;padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+header{background:linear-gradient(135deg,#1f2a44,#2d3f6b);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;border-radius:0 0 18px 18px}
+header h1{margin:0;font-size:19px}
+header p{margin:2px 0 10px;font-size:12px;opacity:.8}
+.mbar{display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.12);padding:8px;border-radius:14px}
+.mbar .ttl{flex:1;text-align:center;font-weight:700;font-size:17px}
+.mbar button{background:rgba(255,255,255,.2);color:#fff;border-radius:10px;height:38px;min-width:42px;font-size:18px;font-weight:700}
+.mbar button.t{font-size:13px;padding:0 12px}
+main{padding:12px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.cards.two{grid-template-columns:1fr 1fr}
+.card{background:#fff;border-radius:14px;padding:12px;box-shadow:0 1px 3px rgba(31,42,68,.08);margin-bottom:10px}
+.kpi{background:#fff;border-radius:12px;padding:9px 10px;border-left:4px solid var(--navy);box-shadow:0 1px 3px rgba(31,42,68,.08)}
+.kpi small{display:block;font-size:10px;font-weight:700;color:var(--m);letter-spacing:.4px;text-transform:uppercase}
+.kpi b{display:block;font-size:15px;margin-top:2px;word-break:break-word}
+.kpi.g{border-color:var(--g)}.kpi.r{border-color:var(--r)}.kpi.p{border-color:var(--p)}.kpi.o{border-color:var(--o)}
+.g{color:var(--g)}.r{color:var(--r)}.p{color:var(--p)}.o{color:var(--o)}
+.wd,.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.wd div{text-align:center;font-size:11px;font-weight:700;color:var(--m);padding:4px 0}
+.wd div:first-child{color:var(--r)}
+.cell{background:#fff;border-radius:9px;min-height:74px;padding:3px 3px 2px;display:flex;flex-direction:column;overflow:hidden;border:1.5px solid transparent;cursor:pointer}
+.cell.empty{background:transparent;cursor:default}
+.cell .dn{font-size:12px;font-weight:700;display:flex;justify-content:space-between}
+.cell.today{border-color:var(--navy);background:#eef2fb}
+.cell.today .dn span:first-child{background:var(--navy);color:#fff;border-radius:50%;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center}
+.cell i{font-style:normal;font-size:9.5px;font-weight:700;line-height:1.25;white-space:nowrap}
+.cell.pos{background:#f0faf4}.cell.neg{background:#fdf1f0}
+.cell.today.pos,.cell.today.neg{background:#eef2fb}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:var(--m);margin:8px 2px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:20}
+nav button{flex:1;background:none;padding:8px 0 7px;font-size:11px;font-weight:600;color:var(--m)}
+nav button span{display:block;font-size:21px}
+nav button.on{color:var(--navy);background:#eaeff9}
+h3{margin:0 0 10px;font-size:15px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px;gap:8px}
+.row:last-child{border:0}
+.bar{height:7px;background:#e8ecf4;border-radius:5px;margin-top:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--r);border-radius:5px}
+.bar.g i{background:var(--g)}.bar.p i{background:var(--p)}.bar.n i{background:var(--navy)}
+.muted{color:var(--m);font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{background:#eef2f8;border:1.5px solid #dde4f0;border-radius:18px;padding:6px 11px;font-size:13px;font-weight:600;color:var(--t)}
+.chip.sel{background:var(--navy);color:#fff;border-color:var(--navy)}
+.chip .x{color:var(--r);margin-left:6px;font-weight:700}
+input[type=text],input[type=number],textarea{width:100%;border:1.5px solid #dde4f0;border-radius:11px;padding:11px;font-size:15px;font-family:inherit;background:#fbfcfe;color:var(--t)}
+textarea{min-height:90px;resize:vertical}
+.inl{display:flex;gap:8px;margin-bottom:12px}
+.btn{background:#e6edf8;border-radius:11px;padding:10px 14px;font-weight:700;font-size:14px;color:var(--navy)}
+.btn.dark{background:var(--navy);color:#fff}.btn.red{background:#fde2e0;color:var(--r)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+/* day sheet */
+.sheet{position:fixed;inset:0;background:var(--bg);z-index:50;overflow-y:auto;transform:translateY(100%);transition:transform .25s ease;visibility:hidden}
+.sheet.open{transform:none;visibility:visible}
+.wrap{max-width:560px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 12px calc(30px + env(safe-area-inset-bottom))}
+.sbar{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff;border-radius:14px;padding:8px;margin-bottom:10px}
+.sbar #sh-title{flex:1;text-align:center;font-weight:700;font-size:16px;line-height:1.2}
+.sbar #sh-title small{display:block;font-weight:500;font-size:11px;opacity:.75}
+.sbar button{background:rgba(255,255,255,.18);color:#fff;border-radius:10px;height:38px;min-width:40px;font-size:18px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:10px}
+.seg button{background:#eef2f8;border-radius:10px;padding:9px 2px;font-size:12.5px;font-weight:700;color:var(--m)}
+.seg button.on.expense{background:var(--r);color:#fff}.seg button.on.income{background:var(--g);color:#fff}
+.seg button.on.trade{background:var(--p);color:#fff}.seg button.on.atm{background:var(--o);color:#fff}
+.lbl{font-size:11px;font-weight:700;color:var(--m);text-transform:uppercase;letter-spacing:.4px;margin:2px 0 6px}
+.pl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.pl button{padding:10px;border-radius:10px;font-weight:700;background:#eef2f8;color:var(--m)}
+.pl button.on.profit{background:var(--g);color:#fff}.pl button.on.loss{background:var(--r);color:#fff}
+.disp{background:#101a30;color:#fff;border-radius:12px;padding:10px 14px;margin:10px 0 8px;text-align:right;min-height:68px}
+#sh-expr{font-size:22px;font-family:ui-monospace,Menlo,monospace;word-break:break-all;min-height:28px}
+#sh-res{font-size:13px;color:#8fe3b8;margin-top:2px}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.keys button{height:48px;border-radius:11px;font-size:20px;font-weight:700;background:#eef2f8;color:var(--navy)}
+.keys button.op{background:#dfe6f6}.keys button.eq{background:var(--navy);color:#fff}.keys button.cl{background:#fde2e0;color:var(--r)}
+.add{width:100%;margin-top:10px;padding:14px;border-radius:12px;font-size:16px;font-weight:800;color:#fff;background:var(--r)}
+.add.income{background:var(--g)}.add.trade{background:var(--p)}.add.atm{background:var(--o)}
+.link{background:none;color:var(--m);width:100%;padding:10px;font-size:13px;text-decoration:underline}
+.tot{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.tot div{background:#fff;border-radius:11px;padding:8px 6px;text-align:center;box-shadow:0 1px 3px rgba(31,42,68,.08)}
+.tot small{display:block;font-size:9.5px;font-weight:700;color:var(--m);text-transform:uppercase}
+.tot b{font-size:13px}
+.ent{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid #eaf0f8;background-image:none}
+.ent:last-child{border:0}
+.ent .ic{font-size:20px;width:26px;text-align:center}
+.ent .tx{flex:1;min-width:0}
+.ent .tx b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ent .tx small{color:var(--m);font-size:11.5px}
+.ent .amt{font-weight:800;font-size:14px;white-space:nowrap}
+.ent .del{background:#fde2e0;color:var(--r);border-radius:8px;width:30px;height:30px;font-weight:800}
+.ent.editing{background:#fff8dc;border-radius:8px}
+.empty-msg{color:var(--m);font-size:13px;text-align:center;padding:12px}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#101a30;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;z-index:99;display:none;max-width:90%;align-items:center;gap:12px}
+#toast button{background:none;color:#8fe3b8;font-weight:800}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>₹ Daily Income &amp; Expense Tracker</h1>
+    <p id="sub">Tap any date to open its notebook</p>
+    <div class="mbar" id="mbar">
+      <button data-act="prevM">‹</button>
+      <div class="ttl" id="mttl"></div>
+      <button data-act="nextM">›</button>
+      <button class="t" data-act="today">Today</button>
+    </div>
+  </header>
+  <main id="view"></main>
+</div>
+<nav>
+  <button data-act="tab" data-arg="cal"><span>📅</span>Calendar</button>
+  <button data-act="tab" data-arg="sum"><span>📊</span>Summary</button>
+  <button data-act="tab" data-arg="more"><span>⚙️</span>More</button>
+</nav>
+
+<div class="sheet" id="sheet"><div class="wrap">
+  <div class="sbar">
+    <button data-act="prevDay">‹</button>
+    <div id="sh-title"></div>
+    <button data-act="nextDay">›</button>
+    <button data-act="closeSheet">✕</button>
+  </div>
+  <div class="tot" id="sh-totals"></div>
+  <div class="card">
+    <div class="seg" id="sh-types"></div>
+    <div id="sh-catwrap"><div class="lbl" id="sh-catlbl">Category</div><div class="chips" id="sh-cats"></div></div>
+    <div class="pl" id="sh-plwrap">
+      <button data-act="setPL" data-arg="profit">▲ Profit</button>
+      <button data-act="setPL" data-arg="loss">▼ Loss</button>
+    </div>
+    <input type="text" id="sh-desc" autocomplete="off">
+    <div id="sh-paywrap" style="margin-top:10px"><div class="lbl">Paid by</div><div class="chips" id="sh-pays"></div></div>
+    <div class="disp"><div id="sh-expr"></div><div id="sh-res"></div></div>
+    <div class="keys" id="sh-keys"></div>
+    <button class="add" id="sh-add" data-act="addEntry"></button>
+    <button class="link hidden" id="sh-cancel" data-act="cancelEdit">Cancel editing</button>
+  </div>
+  <div class="card"><h3>📒 Notebook — entries of the day</h3><div id="sh-entries"></div></div>
+  <div class="card"><h3>📝 Notes for the day</h3><textarea id="sh-note" placeholder="Write anything about this day…"></textarea></div>
+</div></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const ymd = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseD = s => { const a = s.split('-').map(Number); return new Date(a[0], a[1]-1, a[2]); };
+const inr = n => n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const money = n => (n < 0 ? '-' : '') + '₹' + inr(Math.abs(n));
+const sgn = n => (n > 0 ? '+' : n < 0 ? '-' : '') + '₹' + inr(Math.abs(n));
+const comp = n => { n = Math.abs(n); if (n >= 1e7) return +(n/1e7).toFixed(1)+'Cr'; if (n >= 1e5) return +(n/1e5).toFixed(1)+'L'; if (n >= 1e3) return +(n/1e3).toFixed(1)+'k'; return String(Math.round(n)); };
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+
+/* ---------- safe calculator (no eval) ---------- */
+function calc(expr) {
+  const s = String(expr).replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/\s+/g,'');
+  if (!s) return NaN;
+  let i = 0;
+  const num = () => { const m = /^(\d+\.?\d*|\.\d+)/.exec(s.slice(i)); if (!m) throw 0; i += m[0].length; return parseFloat(m[0]); };
+  const fac = () => {
+    if (s[i] === '-') { i++; return -fac(); }
+    if (s[i] === '+') { i++; return fac(); }
+    if (s[i] === '(') { i++; const v = ex(); if (s[i] !== ')') throw 0; i++; return v; }
+    return num();
+  };
+  const term = () => { let v = fac(); while (s[i] === '*' || s[i] === '/') { const o = s[i++]; const r = fac(); v = o === '*' ? v*r : v/r; } return v; };
+  const ex = () => { let v = term(); while (s[i] === '+' || s[i] === '-') { const o = s[i++]; const r = term(); v = o === '+' ? v+r : v-r; } return v; };
+  try { const v = ex(); if (i !== s.length || !isFinite(v)) return NaN; return Math.round(v*100)/100; } catch (e) { return NaN; }
+}
+
+/* ---------- data ---------- */
+const KEY = 'dietracker.v1';
+const DEF = () => ({
+  entries: [], notes: {}, budget: 0,
+  cats: {
+    expense: ['Grocery 🛒','Fuel ⛽','Milk 🍼','Light Bill 💡','Mobile Bill 📱','Internet Bill 🛜','Miscellaneous 🤔','Vegetable & Fruit 🍓','Pocket Money 🤑','Home Loan 🏡','Sahkari 1L 💰','ABC 2L 💰','Credit Card 💳'],
+    income: ['Salary','Cashback & Rewards','Transportation']
+  },
+  pays: ['Cash','UPI / Wallet','Debit Card','Credit Card','Bank Transfer']
+});
+let S;
+function load() {
+  const d = DEF();
+  try { const r = JSON.parse(localStorage.getItem(KEY)); if (r && typeof r === 'object') {
+    S = Object.assign(d, r); S.cats = Object.assign(d.cats, r.cats || {});
+    if (!Array.isArray(S.entries)) S.entries = []; if (!S.notes) S.notes = {}; if (!Array.isArray(S.pays)) S.pays = d.pays;
+    return;
+  } } catch (e) {}
+  S = d;
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('⚠ Could not save data'); } }
+load();
+
+/* ---------- aggregation ---------- */
+function totals(list) {
+  const t = {inc:0, exp:0, tPro:0, tLoss:0, atm:0};
+  list.forEach(e => {
+    if (e.type === 'income') t.inc += e.amount;
+    else if (e.type === 'expense') t.exp += e.amount;
+    else if (e.type === 'trade') { if (e.pl === 'loss') t.tLoss += e.amount; else t.tPro += e.amount; }
+    else if (e.type === 'atm') t.atm += e.amount;
+  });
+  t.tNet = t.tPro - t.tLoss; t.income = t.inc + t.tNet; t.net = t.income - t.exp;
+  return t;
+}
+const monthKey = (y,m) => y+'-'+pad(m+1);
+const monthEntries = (y,m) => S.entries.filter(e => e.date.startsWith(monthKey(y,m)));
+const dayEntries = ds => S.entries.filter(e => e.date === ds).sort((a,b) => a.ts - b.ts);
+
+/* ---------- state ---------- */
+const now = new Date();
+let tab = 'cal', cur = {y: now.getFullYear(), m: now.getMonth()}, openDate = null;
+let F = {type:'expense', cat:'', desc:'', pay:'Cash', pl:'profit', expr:'', edit:null};
+let lastDel = null, toastT = null;
+
+/* ---------- toast ---------- */
+function toast(msg, undo) {
+  const t = $('#toast'); t.innerHTML = esc(msg) + (undo ? ' <button data-act="undo">UNDO</button>' : '');
+  t.style.display = 'flex'; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = 'none', undo ? 5000 : 2200);
+}
+
+/* ---------- main views ---------- */
+function render() {
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.arg === tab));
+  $('#mbar').classList.toggle('hidden', tab === 'more');
+  $('#mttl').textContent = MONTHS[cur.m] + ' ' + cur.y;
+  $('#sub').textContent = tab === 'cal' ? 'Tap any date to open its notebook' : tab === 'sum' ? 'Month summary & breakdown' : 'Categories, budget & backup';
+  $('#view').innerHTML = tab === 'cal' ? calView() : tab === 'sum' ? sumView() : moreView();
+  if (tab === 'cal') bindSwipe();
+}
+
+function calView() {
+  const list = monthEntries(cur.y, cur.m), t = totals(list);
+  const byDay = {};
+  list.forEach(e => { (byDay[e.date] = byDay[e.date] || []).push(e); });
+  const first = new Date(cur.y, cur.m, 1).getDay(), dim = new Date(cur.y, cur.m+1, 0).getDate(), todayS = ymd(new Date());
+  let cells = '';
+  for (let i = 0; i < first; i++) cells += '<div class="cell empty"></div>';
+  for (let d = 1; d <= dim; d++) {
+    const ds = cur.y+'-'+pad(cur.m+1)+'-'+pad(d), dt = totals(byDay[ds] || []);
+    let ln = '';
+    if (dt.inc > 0) ln += '<i class="g">+'+comp(dt.inc)+'</i>';
+    if (dt.exp > 0) ln += '<i class="r">−'+comp(dt.exp)+'</i>';
+    if (dt.tNet !== 0) ln += '<i class="p">'+(dt.tNet > 0 ? '▲' : '▼')+comp(dt.tNet)+'</i>';
+    if (dt.atm > 0) ln += '<i class="o">🏧'+comp(dt.atm)+'</i>';
+    const cls = (ds === todayS ? ' today' : '') + (byDay[ds] ? (dt.net >= 0 ? ' pos' : ' neg') : '');
+    cells += '<div class="cell'+cls+'" data-act="openDay" data-arg="'+ds+'"><div class="dn"><span>'+d+'</span>'+(S.notes[ds] ? '<span>📝</span>' : '')+'</div>'+ln+'</div>';
+  }
+  return '<div class="cards">'+
+    '<div class="kpi g"><small>Income</small><b class="g">'+money(t.income)+'</b></div>'+
+    '<div class="kpi r"><small>Expenses</small><b class="r">'+money(t.exp)+'</b></div>'+
+    '<div class="kpi"><small>Net savings</small><b class="'+(t.net < 0 ? 'r' : 'g')+'">'+money(t.net)+'</b></div></div>'+
+    '<div class="wd">'+DAYS.map(d => '<div>'+d+'</div>').join('')+'</div>'+
+    '<div class="grid" id="grid">'+cells+'</div>'+
+    '<div class="legend"><span class="g">● Income</span><span class="r">● Expense</span><span class="p">● Trading P&amp;L</span><span class="o">● ATM</span><span>📝 Note</span></div>';
+}
+
+function sumView() {
+  const y = cur.y, m = cur.m, list = monthEntries(y, m), t = totals(list);
+  const exps = list.filter(e => e.type === 'expense'), incs = list.filter(e => e.type === 'income');
+  const group = (arr, key) => { const o = {}; arr.forEach(e => { const k = e[key] || '—'; o[k] = (o[k] || 0) + e.amount; }); return Object.entries(o).sort((a,b) => b[1]-a[1]); };
+  const bars = (rows, total, cls) => rows.length ? rows.map(r => '<div style="margin-bottom:9px"><div class="row" style="border:0;padding:0"><span>'+esc(r[0])+'</span><b>'+money(r[1])+'</b></div><div class="bar '+(cls||'')+'"><i style="width:'+Math.min(100, total ? r[1]/total*100 : 0).toFixed(1)+'%"></i></div></div>').join('') : '<div class="empty-msg">No data this month</div>';
+  const trades = list.filter(e => e.type === 'trade');
+  const wins = trades.filter(e => e.pl !== 'loss').length;
+  const end = monthKey(y,m)+'-31';
+  const withdrawn = S.entries.filter(e => e.type === 'atm' && e.date <= end).reduce((a,e) => a+e.amount, 0);
+  const cashSpent = S.entries.filter(e => e.type === 'expense' && e.pay === 'Cash' && e.date <= end).reduce((a,e) => a+e.amount, 0);
+  const lastAtm = list.filter(e => e.type === 'atm').sort((a,b) => b.date.localeCompare(a.date))[0];
+  const used = S.budget > 0 ? t.exp / S.budget : 0;
+  const days = new Date(y, m+1, 0).getDate();
+  const elapsed = (y === now.getFullYear() && m === now.getMonth()) ? now.getDate() : (new Date(y,m,1) > now ? 1 : days);
+  return '<div class="cards two">'+
+    '<div class="kpi g"><small>Total income</small><b class="g">'+money(t.income)+'</b><small style="text-transform:none">incl. trading '+sgn(t.tNet)+'</small></div>'+
+    '<div class="kpi r"><small>Total expenses</small><b class="r">'+money(t.exp)+'</b><small style="text-transform:none">avg '+money(t.exp/elapsed)+' / day</small></div>'+
+    '<div class="kpi"><small>Net savings</small><b class="'+(t.net < 0 ? 'r' : 'g')+'">'+money(t.net)+'</b><small style="text-transform:none">'+(t.income > 0 ? (t.net/t.income*100).toFixed(1) : '0.0')+'% savings rate</small></div>'+
+    '<div class="kpi o"><small>Budget left</small><b>'+(S.budget > 0 ? money(S.budget - t.exp) : '—')+'</b><small style="text-transform:none">'+(S.budget > 0 ? 'of '+money(S.budget)+' · '+Math.round(used*100)+'% used' : 'set it in More')+'</small></div></div>'+
+    (S.budget > 0 ? '<div class="card"><div class="bar n" style="height:10px"><i style="width:'+Math.min(100,used*100)+'%;background:'+(used > 1 ? 'var(--r)' : used > .75 ? 'var(--o)' : 'var(--g)')+'"></i></div></div>' : '')+
+    '<div class="card"><h3>💸 Expenses by category</h3>'+bars(group(exps,'cat'), t.exp)+'</div>'+
+    '<div class="card"><h3>💵 Income by source</h3>'+bars(group(incs,'cat').concat(t.tNet !== 0 ? [['Trading (net P&L)', t.tNet]] : []), Math.max(t.income,1), 'g')+'</div>'+
+    '<div class="card"><h3>📈 Trading P&amp;L</h3>'+
+      '<div class="row"><span>Total profit</span><b class="g">'+money(t.tPro)+'</b></div>'+
+      '<div class="row"><span>Total loss</span><b class="r">'+money(t.tLoss)+'</b></div>'+
+      '<div class="row"><span>Net P&amp;L</span><b class="'+(t.tNet < 0 ? 'r' : 'g')+'">'+money(t.tNet)+'</b></div>'+
+      '<div class="row"><span>Trades · win rate</span><b>'+trades.length+' · '+(trades.length ? Math.round(wins/trades.length*100) : 0)+'%</b></div></div>'+
+    '<div class="card"><h3>🏧 ATM &amp; cash</h3>'+
+      '<div class="row"><span>Withdrawn this month</span><b>'+money(t.atm)+'</b></div>'+
+      '<div class="row"><span>Last withdrawal</span><b>'+(lastAtm ? esc(lastAtm.date.split('-').reverse().join('-')) : '—')+'</b></div>'+
+      '<div class="row"><span>Cash in hand (est.)</span><b class="'+(withdrawn-cashSpent < 0 ? 'r' : 'o')+'">'+money(withdrawn-cashSpent)+'</b></div>'+
+      '<div class="muted">Cash in hand = all ATM withdrawals − all expenses paid by Cash, up to month-end.</div></div>'+
+    '<div class="card"><h3>💳 Payment methods</h3>'+bars(group(exps,'pay'), t.exp, 'p')+'</div>';
+}
+
+function moreView() {
+  const chips = (type) => S.cats[type].map((c,i) => '<span class="chip">'+esc(c)+'<span class="x" data-act="rmCat" data-arg="'+type+'" data-i="'+i+'">✕</span></span>').join('');
+  return '<div class="card"><h3>🎯 Monthly expense budget</h3><div class="inl"><input type="number" inputmode="decimal" id="bud" placeholder="e.g. 41484" value="'+(S.budget || '')+'"><button class="btn dark" data-act="saveBudget">Save</button></div></div>'+
+    '<div class="card"><h3>Categories</h3><div class="lbl">Expense categories</div><div class="chips">'+chips('expense')+'</div>'+
+      '<div class="inl"><input type="text" id="nc-expense" placeholder="New expense category"><button class="btn" data-act="addCat" data-arg="expense">Add</button></div>'+
+      '<div class="lbl">Income categories</div><div class="chips">'+chips('income')+'</div>'+
+      '<div class="inl"><input type="text" id="nc-income" placeholder="New income category"><button class="btn" data-act="addCat" data-arg="income">Add</button></div>'+
+      '<div class="muted">Trading profit/loss and ATM withdrawals have their own entry types in every day notebook.</div></div>'+
+    '<div class="card"><h3>💾 Backup &amp; restore</h3><div class="btns"><button class="btn" data-act="showCSV">Show CSV</button><button class="btn" data-act="showJSON">Show JSON</button></div>'+
+      '<textarea id="bk" placeholder="Export appears here. To restore, paste JSON here and tap Import."></textarea>'+
+      '<div class="btns" style="margin-top:8px"><button class="btn" data-act="copyBk">Copy</button><button class="btn" data-act="saveBk">Save file to Downloads</button></div>'+
+      '<div class="btns"><button class="btn dark" data-act="importBk">Import JSON</button><button class="btn red" data-act="clearAll">Delete all data</button></div>'+
+      '<div class="muted">Data is saved on this device. Save a backup before uninstalling the app or clearing app data.</div></div>';
+}
+
+/* swipe to change month */
+function bindSwipe() {
+  const g = $('#view'); let x0 = null;
+  g.ontouchstart = e => { x0 = e.touches[0].clientX; };
+  g.ontouchend = e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 70) { shiftMonth(dx < 0 ? 1 : -1); } };
+}
+function shiftMonth(k) { cur.m += k; if (cur.m < 0) { cur.m = 11; cur.y--; } if (cur.m > 11) { cur.m = 0; cur.y++; } render(); }
+
+/* ---------- day sheet ---------- */
+const TYPES = {expense:{l:'💸 Expense'}, income:{l:'💵 Income'}, trade:{l:'📈 Trading'}, atm:{l:'🏧 ATM'}};
+(function buildKeys(){
+  const k = ['C','(',')','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','⌫','='];
+  $('#sh-keys').innerHTML = k.map(x => '<button data-act="key" data-arg="'+x+'" class="'+('C'===x?'cl':'=' === x?'eq':'÷×−+()'.includes(x)?'op':'')+'">'+x+'</button>').join('');
+})();
+
+function openSheet(ds) {
+  openDate = ds; F.edit = null; F.expr = ''; F.desc = '';
+  if (F.type === 'expense' || F.type === 'income') { const l = S.cats[F.type]; if (!l.includes(F.cat)) F.cat = l[0] || ''; }
+  $('#sheet').classList.add('open'); document.body.classList.add('lock'); $('#sheet').scrollTop = 0;
+  refreshSheet();
+}
+function closeSheet() { $('#sheet').classList.remove('open'); document.body.classList.remove('lock'); openDate = null; render(); }
+function setType(t) {
+  F.type = t; const list = S.cats[t === 'income' ? 'income' : 'expense'];
+  if ((t === 'expense' || t === 'income') && !list.includes(F.cat)) F.cat = list[0] || '';
+  refreshSheet(true);
+}
+function refreshSheet(keepDesc) {
+  const d = parseD(openDate), t = F.type;
+  $('#sh-title').innerHTML = DAYS[d.getDay()]+', '+d.getDate()+' '+MONTHS[d.getMonth()].slice(0,3)+' '+d.getFullYear()+'<small>'+(openDate === ymd(new Date()) ? 'Today' : MONTHS[d.getMonth()]+' '+d.getFullYear())+'</small>';
+  const dt = totals(dayEntries(openDate));
+  $('#sh-totals').innerHTML = '<div><small>Income</small><b class="g">'+comp2(dt.inc)+'</b></div><div><small>Expense</small><b class="r">'+comp2(dt.exp)+'</b></div><div><small>Trading</small><b class="p">'+comp2(dt.tNet,true)+'</b></div><div><small>Net</small><b class="'+(dt.net < 0 ? 'r' : 'g')+'">'+comp2(dt.net,true)+'</b></div>';
+  $('#sh-types').innerHTML = Object.keys(TYPES).map(k => '<button class="'+k+(k === t ? ' on' : '')+'" data-act="setType" data-arg="'+k+'">'+TYPES[k].l+'</button>').join('');
+  const hasCat = t === 'expense' || t === 'income';
+  $('#sh-catwrap').classList.toggle('hidden', !hasCat);
+  if (hasCat) { $('#sh-catlbl').textContent = t === 'income' ? 'Income category' : 'Expense category';
+    $('#sh-cats').innerHTML = S.cats[t].map((c,i) => '<button class="chip'+(c === F.cat ? ' sel' : '')+'" data-act="setCat" data-i="'+i+'">'+esc(c)+'</button>').join(''); }
+  $('#sh-plwrap').classList.toggle('hidden', t !== 'trade');
+  document.querySelectorAll('#sh-plwrap button').forEach(b => { b.classList.add(b.dataset.arg); b.classList.toggle('on', b.dataset.arg === F.pl); });
+  $('#sh-paywrap').classList.toggle('hidden', t !== 'expense');
+  $('#sh-pays').innerHTML = S.pays.map((p,i) => '<button class="chip'+(p === F.pay ? ' sel' : '')+'" data-act="setPay" data-i="'+i+'">'+esc(p)+'</button>').join('');
+  const ph = {expense:'What did you spend on? (details)', income:'Income details (from whom / for what)', trade:'Instrument / trade note (e.g. Nifty options)', atm:'Bank / ATM location'};
+  $('#sh-desc').placeholder = ph[t]; if (!keepDesc || F.edit) $('#sh-desc').value = F.desc;
+  const add = $('#sh-add'); add.className = 'add ' + t;
+  add.textContent = F.edit ? '✔ Update entry' : t === 'expense' ? '＋ Add expense' : t === 'income' ? '＋ Add income' : t === 'trade' ? (F.pl === 'loss' ? '＋ Add trading loss' : '＋ Add trading profit') : '＋ Add ATM withdrawal';
+  $('#sh-cancel').classList.toggle('hidden', !F.edit);
+  $('#sh-note').value = S.notes[openDate] || '';
+  showExpr(); showEntries();
+}
+function comp2(n, signed) { return (signed && n > 0 ? '+' : n < 0 ? '-' : '') + '₹' + (Math.abs(n) >= 1e5 ? comp(n) : inr(Math.abs(n)).replace(/\.00$/, '')); }
+function showExpr() {
+  $('#sh-expr').textContent = F.expr || '0';
+  const v = calc(F.expr), hasOp = /[+\-×÷−()]/.test(F.expr.replace(/^-/, ''));
+  $('#sh-res').textContent = F.expr ? (isNaN(v) ? '…' : (hasOp ? '= ' : '₹ ') + inr(v)) : 'Type the amount — you can calculate: 250+120×2';
+}
+function showEntries() {
+  const list = dayEntries(openDate);
+  $('#sh-entries').innerHTML = list.length ? list.map(e => {
+    let ic, ti, su, am, cl;
+    if (e.type === 'expense') { ic = '💸'; ti = e.cat || 'Expense'; su = [e.desc, e.pay].filter(Boolean).join(' · '); am = '−'+money(e.amount); cl = 'r'; }
+    else if (e.type === 'income') { ic = '💵'; ti = e.cat || 'Income'; su = e.desc; am = '+'+money(e.amount); cl = 'g'; }
+    else if (e.type === 'trade') { ic = e.pl === 'loss' ? '📉' : '📈'; ti = e.desc || 'Trading'; su = e.pl === 'loss' ? 'Trading loss' : 'Trading profit'; am = (e.pl === 'loss' ? '−' : '+')+money(e.amount); cl = e.pl === 'loss' ? 'r' : 'g'; }
+    else { ic = '🏧'; ti = 'ATM withdrawal'; su = e.desc; am = money(e.amount); cl = 'o'; }
+    return '<div class="ent'+(F.edit === e.id ? ' editing' : '')+'" data-act="editEntry" data-arg="'+e.id+'"><span class="ic">'+ic+'</span><div class="tx"><b>'+esc(ti)+'</b><small>'+esc(su || '')+'</small></div><span class="amt '+cl+'">'+am+'</span><button class="del" data-act="delEntry" data-arg="'+e.id+'">✕</button></div>';
+  }).join('') : '<div class="empty-msg">No entries yet — add the first one above ☝️</div>';
+}
+function keyPress(k) {
+  let x = F.expr; const last = x.slice(-1), ops = '+−×÷';
+  if (k === 'C') x = '';
+  else if (k === '⌫') x = x.slice(0, -1);
+  else if (k === '=') { const v = calc(x); if (!isNaN(v)) x = String(v); else toast('Check the calculation'); }
+  else if (ops.includes(k)) { if (!x && k !== '−') return; if (ops.includes(last)) x = x.slice(0, -1); x += k; }
+  else if (k === '.') { const seg = x.split(/[+−×÷()]/).pop(); if (seg.includes('.')) return; x += seg === '' ? '0.' : '.'; }
+  else x += k;
+  F.expr = x; showExpr();
+}
+function addEntry() {
+  const v = calc(F.expr);
+  if (isNaN(v) || v <= 0) { toast('Enter a valid amount'); return; }
+  const t = F.type, base = {type:t, date:openDate, amount:v, desc:F.desc.trim()};
+  if (t === 'expense') { base.cat = F.cat; base.pay = F.pay; }
+  if (t === 'income') base.cat = F.cat;
+  if (t === 'trade') base.pl = F.pl;
+  if (F.edit) { const i = S.entries.findIndex(e => e.id === F.edit); if (i > -1) S.entries[i] = Object.assign(S.entries[i], base); toast('Entry updated'); }
+  else { base.id = uid(); base.ts = Date.now(); S.entries.push(base); toast('Added ✔'); }
+  F.edit = null; F.expr = ''; F.desc = ''; save(); refreshSheet();
+}
+function editEntry(id) {
+  const e = S.entries.find(x => x.id === id); if (!e) return;
+  F.type = e.type; F.edit = id; F.desc = e.desc || ''; F.expr = String(e.amount);
+  if (e.cat) F.cat = e.cat; if (e.pay) F.pay = e.pay; if (e.pl) F.pl = e.pl;
+  refreshSheet(); $('#sheet').scrollTo({top: 0, behavior: 'smooth'});
+}
+function delEntry(id) {
+  const i = S.entries.findIndex(x => x.id === id); if (i < 0) return;
+  lastDel = S.entries.splice(i, 1)[0]; if (F.edit === id) { F.edit = null; F.expr = ''; F.desc = ''; }
+  save(); refreshSheet(); toast('Entry deleted', true);
+}
+function shiftDay(k) { const d = parseD(openDate); d.setDate(d.getDate() + k); openDate = ymd(d); cur = {y: d.getFullYear(), m: d.getMonth()}; F.edit = null; F.expr = ''; F.desc = ''; refreshSheet(); }
+
+/* ---------- backup ---------- */
+function toCSV() {
+  const q = s => '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"';
+  const rows = [['Date','Type','Category','Description','Payment','Profit/Loss','Amount'].join(',')];
+  S.entries.slice().sort((a,b) => a.date.localeCompare(b.date) || a.ts - b.ts).forEach(e => rows.push([e.date, e.type, q(e.cat), q(e.desc), q(e.pay), e.pl || '', e.amount].join(',')));
+  return rows.join('\n');
+}
+const toJSON = () => JSON.stringify(S, null, 1);
+function saveFile(name, text) {
+  if (window.Android && Android.saveFile) { toast(Android.saveFile(name, text)); return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type: 'text/plain'})); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', ev => {
+  const el = ev.target.closest('[data-act]'); if (!el) return;
+  const act = el.dataset.act, arg = el.dataset.arg, i = el.dataset.i;
+  if (act === 'delEntry' || act === 'rmCat' || act === 'undo') ev.stopPropagation();
+  switch (act) {
+    case 'tab': tab = arg; render(); window.scrollTo(0, 0); break;
+    case 'prevM': shiftMonth(-1); break;
+    case 'nextM': shiftMonth(1); break;
+    case 'today': cur = {y: now.getFullYear(), m: now.getMonth()}; render(); break;
+    case 'openDay': openSheet(arg); break;
+    case 'closeSheet': closeSheet(); break;
+    case 'prevDay': shiftDay(-1); break;
+    case 'nextDay': shiftDay(1); break;
+    case 'setType': setType(arg); break;
+    case 'setCat': F.cat = S.cats[F.type][+i]; refreshSheet(true); break;
+    case 'setPay': F.pay = S.pays[+i]; refreshSheet(true); break;
+    case 'setPL': F.pl = arg; refreshSheet(true); break;
+    case 'key': keyPress(arg); break;
+    case 'addEntry': addEntry(); break;
+    case 'cancelEdit': F.edit = null; F.expr = ''; F.desc = ''; refreshSheet(); break;
+    case 'editEntry': editEntry(arg); break;
+    case 'delEntry': delEntry(arg); break;
+    case 'undo': if (lastDel) { S.entries.push(lastDel); lastDel = null; save(); if (openDate) refreshSheet(); else render(); toast('Restored'); } break;
+    case 'saveBudget': S.budget = Math.max(0, calc($('#bud').value) || 0); save(); toast('Budget saved'); break;
+    case 'addCat': { const inp = $('#nc-'+arg), v = inp.value.trim(); if (!v) return; if (!S.cats[arg].includes(v)) S.cats[arg].push(v); save(); render(); break; }
+    case 'rmCat': S.cats[arg].splice(+i, 1); save(); render(); break;
+    case 'showJSON': $('#bk').value = toJSON(); break;
+    case 'showCSV': $('#bk').value = toCSV(); break;
+    case 'copyBk': { const t = $('#bk'); if (!t.value) { toast('Tap Show CSV / JSON first'); break; } t.select(); try { document.execCommand('copy'); toast('Copied'); } catch (e) { toast('Select & copy manually'); } break; }
+    case 'saveBk': { const v = $('#bk').value; if (!v) { toast('Tap Show CSV / JSON first'); break; } saveFile(v.trim().startsWith('{') ? 'tracker-backup.json' : 'tracker-export.csv', v); break; }
+    case 'importBk': { try { const o = JSON.parse($('#bk').value); if (!o || !Array.isArray(o.entries)) throw 0; if (!confirm('Replace ALL current data with this backup?')) break; localStorage.setItem(KEY, JSON.stringify(o)); load(); render(); toast('Backup restored'); } catch (e) { toast('Paste a valid JSON backup first'); } break; }
+    case 'clearAll': if (confirm('Delete ALL entries, notes and settings? This cannot be undone.')) { localStorage.removeItem(KEY); load(); render(); toast('All data deleted'); } break;
+  }
+});
+$('#sh-desc').addEventListener('input', e => { F.desc = e.target.value; });
+$('#sh-note').addEventListener('input', e => { const v = e.target.value; if (v.trim()) S.notes[openDate] = v; else delete S.notes[openDate]; save(); });
+
+/* Android back button */
+window.onAndroidBack = () => {
+  if (openDate) { closeSheet(); return true; }
+  if (tab !== 'cal') { tab = 'cal'; render(); return true; }
+  return false;
+};
+render();
+</script>
+</body>
+</html>

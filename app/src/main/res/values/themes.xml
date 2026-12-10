@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.DailyTracker" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:statusBarColor">#1F2A44</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>
